@@ -3,6 +3,7 @@
 /dummy-sensor-csv/
 /dummy-sensor-puzzles/
 /github-public/
+/.release-assets/
 /csv_*/
 *.csv
 !/examples/sample.csv

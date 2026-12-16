@@ -15,6 +15,10 @@ If the browser prompts for access, allow reading the input folder and writing to
 
 To try it, save [sample.csv](examples/sample.csv) to an empty folder. Use UTF-8 and apply `abc → X` followed by `Xc → Y` to the contents. Apply `sample → result` to the file name. The preview should show four content matches and one name match. The resulting `result.csv` contains `XX` and `Y` in the corresponding rows.
 
+## Advanced samples
+
+Download `csv-replace-advanced-samples.zip` from GitHub Releases for six synthetic sensor logs and four chart-puzzle CSVs. Extract the archive and choose one of its folders as the input. The [advanced sample guide](examples/advanced-samples.md#english) lists encodings, suggested rules, and expected match counts.
+
 ## Matching, encoding, and privacy
 
 - Matching is literal and case sensitive. Rules run in order, and the next rule receives the previous result. Content rules can change delimiters, quotes, and other parts of the CSV structure. Name rules preserve the file extension.
@@ -36,4 +40,4 @@ The [Japanese README](README.md#合成データで再現する) also documents b
 
 ## License
 
-[MIT License](LICENSE). The standalone HTML contains the license notice. ChatGPT (Codex) was used to create the implementation and documentation.
+The software, documentation, and synthetic quick-start and advanced sample CSVs are provided under the [MIT License](LICENSE). The standalone HTML and the advanced-sample ZIP both include the license notice. ChatGPT (Codex) was used to create the implementation and documentation.
