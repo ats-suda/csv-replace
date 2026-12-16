@@ -6,7 +6,7 @@
 
 実装とドキュメントの作成には、ChatGPT for Academic Researchers programを通じてCodex（ChatGPT）を使用しました。
 
-**Windows版のChrome・Edgeと、Ubuntu版のChromeで動作を確認しています。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
+**Windows版のChrome・Edgeと、Ubuntu版のChromeで動作を確認しています。** GitHubのReleasesから日本語版の [`csv-replace.html`](csv-replace.html) または米国英語版の [`csv-replace.en-US.html`](csv-replace.en-US.html) をダウンロードし、ブラウザで開いてください。各版はHTML1個で動作し、インストール、サーバー起動、Node.jsは不要です。
 
 ![CSV一括置換のプレビュー。入力フォルダと3つの置換ルールが表示され、sample.csvからresult.csvへの変更と、本文4件・名前1件の一致を確認できる](docs/images/csv-replace-preview.png)
 
@@ -77,6 +77,7 @@ GitHub Releasesの `csv-replace-advanced-samples.zip` には、センサ風CSV 6
 node build-standalone.cjs --check
 node --test test/csv-engine.test.cjs
 node test/edge-smoke.cjs
+node test/edge-smoke.cjs --en-US
 node test/benchmark.cjs 500 10
 node test/benchmark.cjs 500 1 --cp932
 node test/edge-smoke.cjs --large
@@ -89,7 +90,7 @@ node test/edge-smoke.cjs --large
 
 ### 配布HTMLの更新
 
-`csv-app.js`、`csv-engine.js`、`csv-worker.js` または `LICENSE` を編集したら、`node build-standalone.cjs` で配布用HTMLを更新します。`node build-standalone.cjs --check` でソースと配布用HTMLが一致することを確認できます。GitHub Actionsはこの確認と単体テストを実行します。
+`csv-app.js`、`csv-engine.js`、`csv-worker.js`、米国英語の翻訳をまとめた `en-US.cjs`、または `LICENSE` を編集したら、`node build-standalone.cjs` で両言語のHTMLを更新します。`node build-standalone.cjs --check` でソースと配布用HTMLが一致することを確認できます。GitHub Actionsはこの確認と単体テストを実行します。
 
 ### 手動でフォルダ選択を確認する
 
@@ -101,11 +102,16 @@ node test/edge-smoke.cjs --large
 
 | OS | ブラウザ | 確認内容 |
 | --- | --- | --- |
-| Windows 11 25H2（ビルド 26200.10251、x86_64） | Google Chrome 158.0.8127.108 | ブラウザ統合テスト |
-| Windows 11 25H2（ビルド 26200.10251、x86_64） | Microsoft Edge 158.0.4370.61 | ブラウザ統合テスト |
-| Ubuntu 24.04.5 LTS（x86_64） | Google Chrome 159.0.8154.107（公式ビルド） | 利用者がクイックスタートを確認 |
+| Windows 11 25H2（ビルド 26200.10251、x86_64） | Google Chrome 158.0.8127.108 | 日英両版のブラウザ統合テスト |
+| Windows 11 25H2（ビルド 26200.10251、x86_64） | Microsoft Edge 158.0.4370.61 | 日英両版のブラウザ統合テスト |
+| Ubuntu 24.04.5 LTS（x86_64） | Google Chrome 159.0.8154.107（公式ビルド） | 利用者が日本語版でクイックスタートを確認 |
 
-配布版 `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
+### 配布ファイルのSHA-256
+
+| 配布ファイル | SHA-256 |
+| --- | --- |
+| [日本語版 `csv-replace.html`](csv-replace.html) | `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` |
+| [米国英語版 `csv-replace.en-US.html`](csv-replace.en-US.html) | `22d67a3b011e5120330f72f95c8e4910b592308202fed03a3f45899a588e0ace` |
 
 ## 性能試験の記録
 

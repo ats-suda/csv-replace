@@ -49,10 +49,29 @@ async function connect(url) {
   return { socket, send, evaluate };
 }
 
-async function browserTest(page, origin, standalonePath) {
+async function browserTest(page, origin, standalonePath, english) {
   const { evaluate } = page;
+  const findStatus = english ? {
+    preview: /files ready to save/,
+    permission: /Could not write to the destination/,
+    saved: /Saved 2 files/,
+    inputChanged: /input changed after preview/,
+    invalidEncoding: /cannot be saved in CP932.*U\+1F600/,
+    canceled: /Operation canceled/,
+    canceledSave: /Operation canceled.*Files saved: 0/s,
+  } : {
+    preview: /ファイルを出力予定/,
+    permission: /保存先に書き込めません/,
+    saved: /2 件保存しました/,
+    inputChanged: /入力が変更/,
+    invalidEncoding: /CP932で保存できない文字.*U\+1F600/,
+    canceled: /処理を中断しました/,
+    canceledSave: /処理を中断しました.*保存済み 0 件/s,
+  };
+  const destinationLabel = english ? "Destination:" : "保存先";
   await page.send("Page.navigate", { url: pathToFileURL(standalonePath).href });
   await poll(() => evaluate("typeof runCsvWorker === 'function' && document.readyState === 'complete'"));
+  assert.equal(await evaluate("document.documentElement.lang"), english ? "en-US" : "ja");
   assert.equal(await evaluate("document.querySelector('#choose').disabled"), false);
   assert.equal(await evaluate("document.querySelectorAll('script[src]').length"), 0);
   assert.match(await evaluate("run({type:'preview'}, 'Worker test').then(result => result.message)"), /values/);
@@ -120,7 +139,8 @@ async function browserTest(page, origin, standalonePath) {
     document.querySelector('#preview').click();
   })()`);
   const status = () => evaluate("document.querySelector('#status').textContent");
-  const previewed = () => poll(async () => /ファイルを出力予定/.test(await status()));
+  const waitFor = name => poll(async () => findStatus[name].test(await status()));
+  const previewed = () => waitFor("preview");
   await previewed();
   assert.deepEqual(await evaluate("Array.from(document.querySelector('#resultRows').rows, row => Array.from(row.cells, cell => cell.textContent))"),
     [["raw.CSV", "clean.CSV", "1", "1"], ["unicode.csv", "unicode.csv", "1", "0"]]);
@@ -128,16 +148,16 @@ async function browserTest(page, origin, standalonePath) {
   await poll(() => evaluate("!document.querySelector('#save').disabled"));
   assert.deepEqual(await evaluate("list(outDir)"), []);
   await evaluate("window.dismissPicker = false; window.denyOutput = true; document.querySelector('#save').click()");
-  await poll(async () => /保存先に書き込めません/.test(await status()));
+  await waitFor("permission");
   assert.equal(await evaluate("document.querySelector('#save').disabled"), false);
-  assert.equal(await evaluate("document.querySelector('#destination').textContent"), "保存先 output");
+  assert.equal(await evaluate("document.querySelector('#destination').textContent"), destinationLabel + " output");
   assert.deepEqual(await evaluate("list(outDir)"), []);
   await evaluate("window.grantOnRequest = true; window.denyOutputOperation = true; document.querySelector('#save').click()");
-  await poll(async () => /保存先に書き込めません/.test(await status()));
+  await waitFor("permission");
   assert.equal(await evaluate("document.querySelector('#save').disabled"), false);
   assert.deepEqual(await evaluate("list(outDir)"), []);
   await evaluate("window.denyOutputOperation = false; document.querySelector('#save').click()");
-  await poll(async () => /2 件保存しました/.test(await status()));
+  await waitFor("saved");
   assert.equal(await evaluate("outputPicks"), 2); // One cancelled selection and one successful selection.
   assert.equal(await evaluate("writeRequests"), 2); // Permission requests reuse the same directory.
   assert.deepEqual(await evaluate("(async () => read(await outDir.getDirectoryHandle((await list(outDir))[0]), 'clean.CSV'))()"),
@@ -149,14 +169,14 @@ async function browserTest(page, origin, standalonePath) {
   await evaluate("document.querySelector('#preview').click()");
   await previewed();
   await evaluate("(async () => {await put(inDir, 'raw.CSV', '追加'); document.querySelector('#save').click()})()");
-  await poll(async () => /入力が変更/.test(await status()));
+  await waitFor("inputChanged");
   assert.equal((await evaluate("list(outDir)")).length, 1);
   await evaluate(`(async () => {
     await put(inDir, 'raw.CSV', Uint8Array.of(0x82,0xa0));
     setValue(document.querySelectorAll('#rules textarea')[1], '😀');
     document.querySelector('#preview').click();
   })()`);
-  await poll(async () => /CP932で保存できない文字.*U\+1F600/.test(await status()));
+  await waitFor("invalidEncoding");
 
   await evaluate(`(async () => {
     await put(inDir, 'large.csv', 'X'.repeat(24 * 1024 * 1024));
@@ -165,7 +185,7 @@ async function browserTest(page, origin, standalonePath) {
     document.querySelector('#preview').click();
     document.querySelector('#cancel').click();
   })()`);
-  await poll(async () => /処理を中断しました/.test(await status()));
+  await waitFor("canceled");
   assert.equal(await evaluate("document.querySelector('#save').disabled"), true);
 
   await evaluate(`(async () => {
@@ -181,14 +201,14 @@ async function browserTest(page, origin, standalonePath) {
     document.querySelector('#cancel').click();
     return folder;
   })()`));
-  await poll(async () => /処理を中断しました.*保存済み 0 件/s.test(await status()));
+  await waitFor("canceledSave");
   assert.deepEqual(await evaluate(`(async () => list(await outDir.getDirectoryHandle(${JSON.stringify(stoppedFolder)})))()`), []);
   assert.equal(await evaluate("outputPicks"), 2);
   await evaluate(`(async () => {
     window.alternateOutput = await (await navigator.storage.getDirectory()).getDirectoryHandle('second-output', {create:true});
     document.querySelector('#changeDestination').click();
   })()`);
-  await poll(() => evaluate("document.querySelector('#destination').textContent === '保存先 second-output'"));
+  await poll(() => evaluate(`document.querySelector('#destination').textContent === ${JSON.stringify(destinationLabel + " second-output")}`));
   assert.equal(await evaluate("outputPicks"), 3);
   assert.deepEqual(await evaluate("list(alternateOutput)"), []);
   console.log("Local HTML, Blob worker, preview, CP932/UTF-8 save, permission denied and retry, input changes, errors and cancellation OK");
@@ -253,13 +273,15 @@ async function largeBrowserTest({ evaluate }) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const edge = args.find(arg => arg !== "--large") || join(process.env["ProgramFiles(x86)"], "Microsoft", "Edge", "Application", "msedge.exe");
+  const english = args.includes("--en-US");
+  const filename = english ? "csv-replace.en-US.html" : "csv-replace.html";
+  const edge = args.find(arg => arg !== "--large" && arg !== "--en-US") || join(process.env["ProgramFiles(x86)"], "Microsoft", "Edge", "Application", "msedge.exe");
   const parent = tmpdir();
-  const standalone = await readFile(resolve(__dirname, "..", "csv-replace.html"));
+  const standalone = await readFile(resolve(__dirname, "..", filename));
   const profile = await mkdtemp(join(parent, "csv-edge-test-"));
   const distribution = join(profile, "distribution");
   await mkdir(distribution);
-  const standalonePath = join(distribution, "csv-replace.html");
+  const standalonePath = join(distribution, filename);
   await writeFile(standalonePath, standalone);
   // OPFS is unavailable from file: URLs. Use loopback for tests that inject picker results.
   const server = createServer((request, response) => {
@@ -294,7 +316,7 @@ async function main() {
     browserTarget = await connect(info.webSocketDebuggerUrl);
     const pages = await (await fetch(`${base}/json/list`)).json();
     page = await connect(pages.find(entry => entry.type === "page").webSocketDebuggerUrl);
-    await browserTest(page, `http://127.0.0.1:${server.address().port}`, standalonePath);
+    await browserTest(page, `http://127.0.0.1:${server.address().port}`, standalonePath, english);
     if (args.includes("--large")) await largeBrowserTest(page);
   } finally {
     server.close();

@@ -6,7 +6,7 @@ Replace or delete text across multiple CSV files in a folder. You can apply rule
 
 We used Codex (ChatGPT) through the ChatGPT for Academic Researchers program to implement the tool and write its documentation.
 
-![Preview in the Japanese interface with three rules, four content matches, and one file-name match. The input is sample.csv and the proposed output is result.csv.](docs/images/csv-replace-preview.png)
+![Preview in the US English interface with three rules, four content matches, and one file name match. The input is sample.csv and the proposed output is result.csv.](docs/images/csv-replace-preview.en-US.png)
 
 ## Browser compatibility
 
@@ -24,7 +24,7 @@ See [compatibility test results](#compatibility-test-results) for the exact OS a
 
 ## Quick start
 
-1. Download `csv-replace.html` from GitHub Releases and open it in a compatible browser. The [HTML file](csv-replace.html) contains the whole tool and runs locally without installation or a server.
+1. Download [`csv-replace.en-US.html`](csv-replace.en-US.html) (US English) or [`csv-replace.html`](csv-replace.html) (Japanese) from GitHub Releases and open it in a compatible browser. Each HTML file contains the whole tool and runs locally without installation or a server.
 2. Select an input folder and a text encoding. The tool scans CSV files directly in that folder, including names ending in `.CSV`.
 3. Add a rule, choose whether it applies to the contents or file name, and enter the text to find and its replacement. Leave the replacement empty to delete matches.
 4. Preview the proposed names and match counts, then choose a destination. The tool writes the CSVs to a new `csv_` folder under that destination.
@@ -33,7 +33,7 @@ If the browser prompts for access, allow reading the input folder and writing to
 
 To try it, save [sample.csv](examples/sample.csv) to an empty folder. Use UTF-8 and apply `abc → X` followed by `Xc → Y` to the contents. Apply `sample → result` to the file name. The preview should show four content matches and one name match. The resulting `result.csv` contains `XX` and `Y` in the corresponding rows.
 
-![Save confirmation showing one file written to a new csv_ directory under sample-output.](docs/images/csv-replace-saved.png)
+![Save confirmation in US English showing one file written to a new csv_ folder under sample-output.](docs/images/csv-replace-saved.en-US.png)
 
 ## Advanced samples
 
@@ -47,7 +47,7 @@ Download `csv-replace-advanced-samples.zip` from GitHub Releases for six synthet
 
 ## Privacy and sensitive data
 
-When you open the distributed `csv-replace.html` locally on your PC, CSV contents, file names, and replacement rules are processed entirely in the browser. The HTML makes no external requests or calls to AI services. The tool does not upload that data, store it on a server, or provide it for AI training.
+When you open either distributed HTML file locally on your PC, CSV contents, file names, and replacement rules are processed entirely in the browser. The HTML makes no external requests or calls to AI services. The tool does not upload that data, store it on a server, or provide it for AI training.
 
 - Use local input and output folders approved by your organization. Cloud-sync clients such as OneDrive may upload files from folders they synchronize. [Microsoft's guidance on file syncing](https://support.microsoft.com/en-us/onedrive/sync-your-computer-s-files-and-folders-with-onedrive)
 - Browser extensions with access to local files may be able to read information shown on the page. Use an approved browser profile with only the extensions you need. [Chrome's extension permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions#allow-access)
@@ -56,12 +56,13 @@ When you open the distributed `csv-replace.html` locally on your PC, CSV content
 
 ## Development
 
-Use Node.js 24 to rebuild and verify the standalone HTML or run the unit tests. Node.js is only required for development.
+Use Node.js 24 to rebuild and verify both standalone HTML files or run the unit tests. US English translations are maintained in `en-US.cjs`. Node.js is only required for development.
 
 ```sh
 node build-standalone.cjs
 node build-standalone.cjs --check
 node --test test/csv-engine.test.cjs
+node test/edge-smoke.cjs --en-US
 ```
 
 The [Japanese README](README.md#合成データで再現する) also documents browser tests and large-file benchmarks.
@@ -72,11 +73,16 @@ When reporting a compatibility result, record the OS and browser versions, the r
 
 | OS | Browser | Test |
 | --- | --- | --- |
-| Windows 11 25H2 (build 26200.10251, x86_64) | Google Chrome 158.0.8127.108 | Browser integration tests |
-| Windows 11 25H2 (build 26200.10251, x86_64) | Microsoft Edge 158.0.4370.61 | Browser integration tests |
-| Ubuntu 24.04.5 LTS (x86_64) | Google Chrome 159.0.8154.107 (Official Build) | User-confirmed quick start |
+| Windows 11 25H2 (build 26200.10251, x86_64) | Google Chrome 158.0.8127.108 | Browser integration tests for both languages |
+| Windows 11 25H2 (build 26200.10251, x86_64) | Microsoft Edge 158.0.4370.61 | Browser integration tests for both languages |
+| Ubuntu 24.04.5 LTS (x86_64) | Google Chrome 159.0.8154.107 (Official Build) | User-confirmed quick start with the Japanese edition |
 
-The SHA-256 checksum of the distributed `csv-replace.html` is `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
+### Download checksums (SHA-256)
+
+| File | SHA-256 |
+| --- | --- |
+| [US English `csv-replace.en-US.html`](csv-replace.en-US.html) | `22d67a3b011e5120330f72f95c8e4910b592308202fed03a3f45899a588e0ace` |
+| [Japanese `csv-replace.html`](csv-replace.html) | `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` |
 
 ## License
 
