@@ -17,12 +17,12 @@
 | 環境 | 確認状況 |
 | --- | --- |
 | Windows版のChrome・Edge | 動作確認済み |
-| Ubuntu 24.04.5 LTS・Google Chrome 159.0.8154.107（公式ビルド、x86_64） | 利用者がクイックスタートで動作確認 |
+| Ubuntu版のChrome | 利用者がクイックスタートで動作確認 |
 | macOS版Chrome・Edge、その他のLinux環境 | ブラウザが必要なAPIに対応していれば利用可能。このツールでの実機検証は未実施 |
 | Firefox・Safari | この版が使う [`showDirectoryPicker()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) に未対応 |
 | モバイルやその他の環境 | 未検証 |
 
-Ubuntuの動作確認に使った `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
+OSとブラウザの具体的なバージョンは[動作検証の記録](#動作検証の記録)に記載しています。
 
 ## 使い方
 
@@ -96,6 +96,16 @@ node test/edge-smoke.cjs --large
 入力フォルダの直下に `sample.csv` を作り、例えばUTF-8で `abcabc,1.00` を入れます。別のCSVをサブフォルダにも置きます。本文に `ab → X` と `Xc → Y` を設定し、プレビューには `sample.csv` の本文4件だけが出ることを確認します。保存先選択を一度取り消した後に再度選択し、新規フォルダ内で `YY,1.00` が出力され、入力ファイルが保持されることを確認します。
 
 別の環境で試した結果を記録する場合は、OSとブラウザのバージョン、使ったHTMLのリリース番号かSHA-256、確認した操作を控えてください。Ubuntuのバージョンは `grep '^PRETTY_NAME=' /etc/os-release` で、ChromeのバージョンはChromeの「ヘルプ」→「Google Chromeについて」で確認できます。例えば「HTMLを開く、フォルダを選ぶ、プレビュー、保存、結果の照合」のうち実際に行った操作を記録します。
+
+## 動作検証の記録
+
+| OS | ブラウザ | 確認内容 |
+| --- | --- | --- |
+| Windows 11 25H2（ビルド 26200.10251、x86_64） | Google Chrome 158.0.8127.108 | ブラウザ統合テスト |
+| Windows 11 25H2（ビルド 26200.10251、x86_64） | Microsoft Edge 158.0.4370.61 | ブラウザ統合テスト |
+| Ubuntu 24.04.5 LTS（x86_64） | Google Chrome 159.0.8154.107（公式ビルド） | 利用者がクイックスタートを確認 |
+
+検証した `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
 
 ## 性能試験の記録
 

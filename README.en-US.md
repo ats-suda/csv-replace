@@ -15,12 +15,12 @@ The tool requires the [File System Access API](https://developer.chrome.com/docs
 | Environment | Status |
 | --- | --- |
 | Chrome and Edge on Windows | Tested |
-| Ubuntu 24.04.5 LTS with Google Chrome 159.0.8154.107 (Official Build, x86_64) | A user confirmed that the quick-start example worked. |
+| Chrome on Ubuntu | A user confirmed that the quick-start example worked. |
 | Chrome and Edge on macOS, and other Linux environments | Expected to work when the browser supports the required API. No app-level test results have been recorded. |
 | Firefox and Safari | These browsers do not provide the [`showDirectoryPicker()` method](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) used by this release. |
 | Mobile and other environments | Untested |
 
-SHA-256 of the `csv-replace.html` used for the Ubuntu test: `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
+See [compatibility test results](#compatibility-test-results) for the exact OS and browser versions.
 
 ## Quick start
 
@@ -67,6 +67,16 @@ node --test test/csv-engine.test.cjs
 The [Japanese README](README.md#合成データで再現する) also documents browser tests and large-file benchmarks.
 
 When reporting a compatibility result, record the OS and browser versions, the release number or SHA-256 of the HTML you used, and the steps you confirmed. On Ubuntu, use `grep '^PRETTY_NAME=' /etc/os-release` for the OS version and Chrome's **Help → About Google Chrome** for the browser version. Record which steps you tried, such as opening the HTML, selecting a folder, previewing, saving, and checking the output.
+
+## Compatibility test results
+
+| OS | Browser | Test |
+| --- | --- | --- |
+| Windows 11 25H2 (build 26200.10251, x86_64) | Google Chrome 158.0.8127.108 | Browser integration tests |
+| Windows 11 25H2 (build 26200.10251, x86_64) | Microsoft Edge 158.0.4370.61 | Browser integration tests |
+| Ubuntu 24.04.5 LTS (x86_64) | Google Chrome 159.0.8154.107 (Official Build) | User-confirmed quick start |
+
+The tested `csv-replace.html` has the SHA-256 hash `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
 
 ## License
 
