@@ -15,7 +15,8 @@ The tool requires the [File System Access API](https://developer.chrome.com/docs
 | Environment | Status |
 | --- | --- |
 | Chrome and Edge on Windows | Tested |
-| Desktop Chrome and Edge on macOS and Linux | The browsers support the required API. The tool has not been tested on those operating systems. |
+| Chrome on Ubuntu | Confirmed by a user. The OS and browser versions were not recorded. |
+| Chrome and Edge on macOS, and other Linux environments | Expected to work when the browser supports the required API. No app-level test results have been recorded. |
 | Firefox and Safari | These browsers do not provide the [`showDirectoryPicker()` method](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) used by this release. |
 | Mobile and other environments | Untested |
 
@@ -62,6 +63,8 @@ node --test test/csv-engine.test.cjs
 ```
 
 The [Japanese README](README.md#合成データで再現する) also documents browser tests and large-file benchmarks.
+
+When reporting a compatibility result, record the OS and browser versions, the release number or SHA-256 of the HTML you used, and the steps you confirmed. On Ubuntu, use `grep '^PRETTY_NAME=' /etc/os-release` for the OS version and Chrome's **Help → About Google Chrome** for the browser version. Record which steps you tried, such as opening the HTML, selecting a folder, previewing, saving, and checking the output.
 
 ## License
 

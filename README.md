@@ -6,7 +6,7 @@
 
 実装とドキュメントの作成には、ChatGPT for Academic Researchers programを通じてCodex（ChatGPT）を使用しました。
 
-**動作確認済みはWindows版のChromeとEdgeです。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
+**Windows版のChrome・Edgeと、Ubuntu版のChromeで動作を確認しています。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
 
 ![CSV一括置換のプレビュー。入力フォルダと3つの置換ルールが表示され、sample.csvからresult.csvへの変更と、本文4件・名前1件の一致を確認できる](docs/images/csv-replace-preview.png)
 
@@ -17,7 +17,8 @@
 | 環境 | 確認状況 |
 | --- | --- |
 | Windows版のChrome・Edge | 動作確認済み |
-| macOS・Linuxのデスクトップ版Chrome・Edge | ブラウザは必要なAPIに対応。このツールでの実機検証は未実施 |
+| Ubuntu版のChrome | 利用者による動作確認あり。OSとブラウザのバージョンは未記録 |
+| macOS版Chrome・Edge、その他のLinux環境 | ブラウザが必要なAPIに対応していれば利用可能。このツールでの実機検証は未実施 |
 | Firefox・Safari | この版が使う [`showDirectoryPicker()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) に未対応 |
 | モバイルやその他の環境 | 未検証 |
 
@@ -91,6 +92,8 @@ node test/edge-smoke.cjs --large
 ### 手動でフォルダ選択を確認する
 
 入力フォルダの直下に `sample.csv` を作り、例えばUTF-8で `abcabc,1.00` を入れます。別のCSVをサブフォルダにも置きます。本文に `ab → X` と `Xc → Y` を設定し、プレビューには `sample.csv` の本文4件だけが出ることを確認します。保存先選択を一度取り消した後に再度選択し、新規フォルダ内で `YY,1.00` が出力され、入力ファイルが保持されることを確認します。
+
+別の環境で試した結果を記録する場合は、OSとブラウザのバージョン、使ったHTMLのリリース番号かSHA-256、確認した操作を控えてください。Ubuntuのバージョンは `grep '^PRETTY_NAME=' /etc/os-release` で、ChromeのバージョンはChromeの「ヘルプ」→「Google Chromeについて」で確認できます。例えば「HTMLを開く、フォルダを選ぶ、プレビュー、保存、結果の照合」のうち実際に行った操作を記録します。
 
 ## 性能試験の記録
 
