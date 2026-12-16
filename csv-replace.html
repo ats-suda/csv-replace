@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV 一括置換</title>
+  <style>
+    body{max-width:940px;margin:5vh auto;padding:0 20px;background:#f3f6fa;color:#162e44;font:16px/1.7 system-ui}
+    section{padding:20px;background:white;border:1px solid #dbe3fa;margin:16px 0;border-radius:12px}
+    h1,h2{margin:0}h2{font-size:18px}
+    button,textarea,select{font:inherit;border:1px solid #b9c9d7;border-radius:6px;padding:6px 10px;background:white;color:inherit}
+    button{cursor:pointer;margin:5px 4px 5px 0}button:hover{background:#e4f2f5}
+    .primary{background:#006957;color:white}.primary:hover{background:#004b3f}button:disabled{opacity:.5;cursor:default}
+    .rule{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+    textarea{flex:1;min-width:140px;resize:vertical;line-height:1.45}
+    small{display:block;color:#49647a}progress{width:100%;accent-color:#006957}
+    #status,#progressText{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;border-bottom:1px solid #dbe3ea;padding:6px 8px;overflow-wrap:anywhere}
+    th:nth-child(n+3),td:nth-child(n+3){text-align:right;white-space:nowrap}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <h1>CSV 一括置換</h1>
+  <small>Windows版 Chrome・Edge 対応。ファイルはこのPC内で処理します。</small>
+  <section aria-labelledby="inputHeading">
+    <h2 id="inputHeading">入力</h2>
+    <button id="choose">入力フォルダを選択</button> <span id="folder">未選択</span>
+    <br>
+    <label>本文の文字コード
+      <select id="encoding">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Shift_JIS（Windows CP932）</option>
+      </select>
+    </label>
+    <small>フォルダ直下のCSVが対象です。ブラウザに確認された場合は、入力フォルダの読み取りを許可してください。</small>
+    <small>文字コードとUTF-8のBOMを維持します。UTF-8のBOMがあるファイルは自動でUTF-8として処理します。</small>
+  </section>
+  <section aria-labelledby="rulesHeading">
+    <h2 id="rulesHeading">置換ルール</h2>
+    <small>上から順に、大文字・小文字を区別して一致箇所をすべて置換します。置換後が空欄なら削除します。</small>
+    <small>本文では区切り・引用符・改行も置換でき、CSVの構造が変わることがあります。ファイル名は拡張子を除きます。</small>
+    <div id="rules"></div>
+    <button id="add">＋ ルールを追加</button>
+    <template id="ruleTemplate">
+      <div class="rule">
+        <select aria-label="対象"><option value="body">本文</option><option value="names">ファイル名</option></select>
+        <textarea aria-label="検索文字列" placeholder="検索文字列" rows="2" spellcheck="false"></textarea>
+        <span aria-hidden="true">→</span>
+        <textarea aria-label="置換後の文字列" placeholder="置換後（空欄で削除）" rows="2" spellcheck="false"></textarea>
+        <button>行を削除</button>
+      </div>
+    </template>
+  </section>
+  <section aria-labelledby="outputHeading">
+    <h2 id="outputHeading">プレビューと保存</h2>
+    <button id="preview">プレビュー</button>
+    <button class="primary" id="save" disabled>保存先を選んで実行</button>
+    <button id="changeDestination" hidden>保存先を変更</button>
+    <button id="cancel" hidden>処理を中断</button>
+    <p id="destination" hidden></p>
+    <small>選んだ保存先に新しいフォルダを作ります。ファイル名のルールを省くと元の名前で保存します。</small>
+    <small>ブラウザに確認された場合は、保存先への書き込みを許可してください。</small>
+    <div id="progressArea" hidden>
+      <p id="progressText"></p>
+      <progress id="progress" aria-label="入力の読み込み進捗" max="1"></progress>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="results" class="table-wrap" hidden>
+      <table aria-label="置換のプレビュー結果">
+        <thead><tr><th scope="col">入力ファイル</th><th scope="col">出力ファイル</th><th scope="col">本文の一致</th><th scope="col">名前の一致</th></tr></thead>
+        <tbody id="resultRows"></tbody>
+      </table>
+    </div>
+  </section>
+  <noscript>このツールにはJavaScriptが必要です。</noscript>
+  <!-- BEGIN GENERATED JAVASCRIPT -->
+  <script>
+// MIT License
+//
+// Copyright (c) 2026 ats-suda
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+// csv-engine.js
+"use strict";
+
+// The factory is also loaded inside a Blob worker so the app can open from disk.
+function createCsvEngine() {
+  const chunkSize = 256 * 1024;
+  const textChunkSize = 64 * 1024;
+  const bom = Uint8Array.of(0xef, 0xbb, 0xbf);
+  const utf8 = new TextEncoder();
+  let cp932Codes;
+
+  async function outputName(name, rules, used, checkpoint = () => {}) {
+    const matches = rules.map(() => 0);
+    const output = applyRules([name.slice(0, -4)], rules, matches, checkpoint);
+    let stem = "";
+    for await (const piece of output) {
+      if (stem.length + piece.length > 251) throw new Error("置換後のファイル名が長すぎます");
+      stem += piece;
+    }
+    const result = stem + name.slice(-4);
+    if (!stem || result.length > 255 || /[\\/:*?"<>|\x00-\x1f]|[. ]$/.test(stem) ||
+        /^(con|conin\$|conout\$|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:[ ]*\.|$)/i.test(stem)) {
+      throw new Error(`無効な出力名です（${result}）`);
+    }
+    const key = result.normalize().toLowerCase();
+    if (used.has(key)) throw new Error(`出力名が重複します（${result}）`);
+    used.add(key);
+    return { name: result, count: sum(matches) };
+  }
+
+  function getCp932Codes() {
+    if (cp932Codes) return cp932Codes;
+    const decoder = new TextDecoder("shift_jis", { fatal: true });
+    const codes = new Uint32Array(65536);
+    function record(bytes, code) {
+      try {
+        const value = decoder.decode(bytes);
+        if (value.length === 1 && !codes[value.charCodeAt(0)]) {
+          codes[value.charCodeAt(0)] = code + 1;
+        }
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+      }
+    }
+    for (let byte = 0; byte <= 0xff; byte++) record(Uint8Array.of(byte), byte);
+    const pair = new Uint8Array(2);
+    for (let lead = 0x81; lead <= 0xfc; lead++) {
+      if (lead > 0x9f && lead < 0xe0) continue;
+      pair[0] = lead;
+      for (let trail = 0x40; trail <= 0xfc; trail++) {
+        if (trail === 0x7f) continue;
+        pair[1] = trail;
+        record(pair, (lead << 8) | trail);
+      }
+    }
+    cp932Codes = codes;
+    return codes;
+  }
+
+  function encodeCp932(value, bytes) {
+    const codes = getCp932Codes();
+    let length = 0;
+    for (let index = 0; index < value.length; index++) {
+      const code = codes[value.charCodeAt(index)] - 1;
+      if (code === -1) {
+        const point = value.codePointAt(index);
+        throw new Error(`CP932で保存できない文字があります（U+${point.toString(16).toUpperCase().padStart(4, "0")}）`);
+      }
+      if (bytes) {
+        if (code > 0xff) bytes[length++] = code >> 8;
+        bytes[length++] = code & 0xff;
+      }
+    }
+    return bytes?.subarray(0, length);
+  }
+
+  async function* read(file, start, size, onRead, checkpoint) {
+    for (let offset = start; offset < file.size; offset += size) {
+      await checkpoint();
+      const end = Math.min(offset + size, file.size);
+      const bytes = new Uint8Array(await file.slice(offset, end).arrayBuffer());
+      if (bytes.length !== end - offset) throw new Error("入力ファイルを最後まで読み取れませんでした");
+      await checkpoint();
+      onRead(bytes.length);
+      yield bytes;
+    }
+  }
+
+  async function* decode(bytes, encoding) {
+    const decoder = new TextDecoder(encoding, { fatal: true, ignoreBOM: true });
+    function decodeChunk(chunk, stream) {
+      let text;
+      try {
+        text = decoder.decode(chunk, { stream });
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        throw new Error(`本文を${encoding === "utf-8" ? "UTF-8" : "CP932"}として読み取れません。文字コードを確認してください`);
+      }
+      if (text.includes("\0")) throw new Error("本文にNUL文字があります。UTF-16またはバイナリの可能性があります");
+      return text;
+    }
+    for await (const chunk of bytes) yield decodeChunk(chunk, true);
+    yield decodeChunk(undefined, false);
+  }
+
+  async function* replace(input, [before, after], matches, stage, checkpoint) {
+    let carry = "";
+    let parts = [];
+    let length = 0;
+
+    function* append(value) {
+      for (let start = 0; start < value.length;) {
+        const end = Math.min(value.length, start + textChunkSize - length);
+        parts.push(value.slice(start, end));
+        length += end - start;
+        start = end;
+        if (length === textChunkSize) {
+          yield parts.join("");
+          parts = [];
+          length = 0;
+        }
+      }
+    }
+
+    function* consume(text, final) {
+      // Starts after this boundary may need characters from the next chunk.
+      const safeEnd = final ? text.length : text.length - before.length + 1;
+      let cursor = 0;
+      while (cursor < safeEnd) {
+        const match = text.indexOf(before, cursor);
+        if (match < 0 || match >= safeEnd) {
+          yield* append(text.slice(cursor, safeEnd));
+          cursor = safeEnd;
+          break;
+        }
+        yield* append(text.slice(cursor, match));
+        yield* append(after);
+        matches[stage]++;
+        cursor = match + before.length;
+      }
+      carry = text.slice(cursor);
+    }
+
+    for await (const text of input) {
+      for (const piece of consume(carry + text, false)) {
+        await checkpoint();
+        yield piece;
+      }
+    }
+    for (const piece of consume(carry, true)) {
+      await checkpoint();
+      yield piece;
+    }
+    if (length) yield parts.join("");
+  }
+
+  function sum(matches) {
+    return matches.reduce((total, count) => total + count, 0);
+  }
+
+  function applyRules(input, rules, matches, checkpoint) {
+    return rules.reduce((output, rule, index) => replace(output, rule, matches, index, checkpoint), input);
+  }
+
+  async function process(file, rules, encoding, options = {}) {
+    const { write, onRead = () => {}, checkpoint = () => {}, size = chunkSize } = options;
+    if (!rules.length) {
+      if (write) {
+        for await (const bytes of read(file, 0, size, onRead, checkpoint)) await write(bytes);
+      }
+      return { count: 0 };
+    }
+    await checkpoint();
+    const prefix = new Uint8Array(await file.slice(0, bom.length).arrayBuffer());
+    const hasBom = bom.every((byte, index) => prefix[index] === byte);
+    if ((prefix[0] === 0xff && prefix[1] === 0xfe) || (prefix[0] === 0xfe && prefix[1] === 0xff)) {
+      throw new Error("UTF-16のBOMを検出しました。対応する文字コードはUTF-8とCP932です");
+    }
+    if (hasBom) encoding = "utf-8";
+    if (hasBom && write) await write(bom);
+    if (hasBom) onRead(bom.length);
+    const bytes = read(file, hasBom ? bom.length : 0, size, onRead, checkpoint);
+    const matches = rules.map(() => 0);
+    const output = applyRules(decode(bytes, encoding), rules, matches, checkpoint);
+    const cp932 = encoding === "shift_jis";
+    // An output chunk can end between the UTF-16 code units of an emoji.
+    let highSurrogate = "";
+    const encodeBuffer = cp932 && write ? new Uint8Array((textChunkSize + 1) * 2) : undefined;
+    async function emit(text) {
+      if (cp932) {
+        const encoded = encodeCp932(text, encodeBuffer);
+        if (write) await write(encoded);
+      } else if (write) {
+        await write(utf8.encode(text));
+      }
+    }
+    for await (let text of output) {
+      await checkpoint();
+      if (!cp932 && !write) continue;
+      text = highSurrogate + text;
+      highSurrogate = "";
+      const last = text.charCodeAt(text.length - 1);
+      if (last >= 0xd800 && last <= 0xdbff) {
+        highSurrogate = text.slice(-1);
+        text = text.slice(0, -1);
+      }
+      if (text) await emit(text);
+    }
+    if (highSurrogate) await emit(highSurrogate);
+    return { count: sum(matches), encoding };
+  }
+
+  return { outputName, process };
+}
+
+if (typeof module !== "undefined") module.exports = createCsvEngine;
+
+// csv-worker.js
+"use strict";
+
+function runCsvWorker() {
+  const engine = createCsvEngine();
+  const cancellation = new AbortController();
+  let lastYield = performance.now();
+  let lastProgress = 0;
+  let folder;
+  let completed = 0;
+  let currentFile;
+  let pendingOutput;
+
+  function output(action, value) {
+    return new Promise((resolve, reject) => {
+      pendingOutput = { resolve, reject };
+      postMessage({ type: "output", action, value });
+    });
+  }
+
+  async function checkpoint() {
+    cancellation.signal.throwIfAborted();
+    if (performance.now() - lastYield >= 25) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      lastYield = performance.now();
+      cancellation.signal.throwIfAborted();
+    }
+  }
+
+  function progress(bytes, total, name, done, count, force = false) {
+    if (force || performance.now() - lastProgress >= 100) {
+      lastProgress = performance.now();
+      postMessage({ type: "progress", bytes, total, name, done, count });
+    }
+  }
+
+  async function listCsv(source) {
+    const entries = [];
+    for await (const handle of source.values()) {
+      await checkpoint();
+      if (handle.kind === "file" && /\.csv$/i.test(handle.name)) entries.push(handle);
+    }
+    return entries.sort((a, b) => a.name.localeCompare(b.name, "ja") || (a.name < b.name ? -1 : Number(a.name > b.name)));
+  }
+
+  async function preview(source, rules, encoding) {
+    const handles = await listCsv(source);
+    if (!handles.length) throw new Error("入力フォルダの直下にCSVがありません");
+    const used = new Set();
+    const files = [];
+    for (const handle of handles) {
+      await checkpoint();
+      currentFile = handle.name;
+      const file = await handle.getFile();
+      const output = await engine.outputName(file.name, rules.names, used, checkpoint);
+      files.push({ handle, original: file.name, size: file.size, modified: file.lastModified,
+        name: output.name, nameCount: output.count });
+    }
+    const total = rules.body.length ? files.reduce((sum, file) => sum + file.size, 0) : 0;
+    let bytes = 0;
+    for (const [index, entry] of files.entries()) {
+      await checkpoint();
+      currentFile = entry.original;
+      progress(bytes, total, currentFile, index, files.length, true);
+      if (rules.body.length) {
+        const file = await checkedFile(entry.handle, entry);
+        const result = await engine.process(file, rules.body, encoding, {
+          checkpoint,
+          onRead(length) {
+            bytes += length;
+            progress(bytes, total, currentFile, index, files.length);
+          },
+        });
+        await checkedFile(entry.handle, entry);
+        entry.bodyCount = result.count;
+        entry.encoding = result.encoding;
+      } else {
+        entry.bodyCount = 0;
+      }
+    }
+    return { files, rules: rules.body, encoding };
+  }
+
+  function changedInput() {
+    return new Error("プレビュー後に入力が変更されました。プレビューをやり直してください");
+  }
+
+  async function checkedFile(handle, entry) {
+    let file;
+    try {
+      file = await handle.getFile();
+    } catch (error) {
+      if (error.name === "NotFoundError") throw changedInput();
+      throw error;
+    }
+    if (file.name !== entry.original || file.size !== entry.size || file.lastModified !== entry.modified) {
+      throw changedInput();
+    }
+    return file;
+  }
+
+  async function save(source, plan) {
+    const handles = await listCsv(source);
+    const expected = new Map(plan.files.map(file => [file.original, file]));
+    if (handles.length !== expected.size) throw changedInput();
+    for (const handle of handles) {
+      await checkpoint();
+      currentFile = handle.name;
+      const entry = expected.get(handle.name);
+      if (!entry || !await handle.isSameEntry(entry.handle)) throw changedInput();
+      await checkedFile(handle, entry);
+    }
+    currentFile = undefined;
+    await checkpoint();
+    folder = await output("folder");
+    const total = plan.files.reduce((sum, file) => sum + file.size, 0);
+    let bytes = 0;
+    for (const entry of plan.files) {
+      currentFile = entry.original;
+      await checkpoint();
+      progress(bytes, total, currentFile, completed, plan.files.length, true);
+      const file = await checkedFile(entry.handle, entry);
+      try {
+        await output("open", entry.name);
+        const rules = entry.bodyCount === 0 ? [] : plan.rules;
+        const result = await engine.process(file, rules, plan.encoding, {
+          checkpoint,
+          write: chunk => output("write", chunk),
+          onRead(length) {
+            bytes += length;
+            progress(bytes, total, currentFile, completed, plan.files.length);
+          },
+        });
+        await checkpoint();
+        await checkedFile(entry.handle, entry);
+        if (result.count !== entry.bodyCount || (rules.length && result.encoding !== entry.encoding)) throw changedInput();
+        await checkpoint();
+        await output("close");
+      } catch (error) {
+        try {
+          await output("discard");
+        } catch (cleanup) {
+          throw new Error(`${error.message}。未完了の出力 ${entry.name} を削除できませんでした（${cleanup.message}）`);
+        }
+        throw error;
+      }
+      completed++;
+    }
+    return { folder, completed };
+  }
+
+  self.onmessage = async ({ data }) => {
+    if (data.type === "output-result") {
+      const { resolve, reject } = pendingOutput;
+      pendingOutput = undefined;
+      if (data.error) {
+        const error = new DOMException(data.error.message, data.error.name);
+        error.outputPermissionDenied = error.name === "NotAllowedError" || error.name === "SecurityError";
+        reject(error);
+      } else resolve(data.value);
+      return;
+    }
+    if (data.type === "cancel") {
+      cancellation.abort();
+      return;
+    }
+    try {
+      const result = data.type === "preview"
+        ? await preview(data.source, data.rules, data.encoding)
+        : await save(data.source, data.plan);
+      postMessage({ type: "result", result });
+    } catch (error) {
+      postMessage({ type: "failure", message: error.message, currentFile, folder, completed,
+        permissionDenied: error.outputPermissionDenied === true,
+        cancelled: cancellation.signal.aborted && error.name === "AbortError" });
+    }
+  };
+}
+
+// csv-app.js
+"use strict";
+
+const get = id => document.getElementById(id);
+const supported = Boolean(window.showDirectoryPicker && window.Worker && typeof createCsvEngine === "function" &&
+  typeof runCsvWorker === "function");
+let source;
+let destination;
+let plan;
+let busy = false;
+let activeWorker;
+
+function updateControls() {
+  for (const control of document.querySelectorAll("button,select,textarea")) {
+    if (control.id !== "cancel") control.disabled = busy || !supported;
+  }
+  get("save").disabled = busy || !plan || !supported;
+  get("save").textContent = destination ? "この保存先に保存" : "保存先を選んで実行";
+  get("changeDestination").hidden = !destination;
+  get("destination").hidden = !destination;
+  get("destination").textContent = destination ? `保存先 ${destination.name}` : "";
+  get("cancel").hidden = !activeWorker;
+}
+
+function resetPreview() {
+  plan = undefined;
+  get("results").hidden = true;
+  get("resultRows").replaceChildren();
+  get("status").textContent = "";
+  updateControls();
+}
+
+function addRule() {
+  const row = get("ruleTemplate").content.firstElementChild.cloneNode(true);
+  row.querySelector("button").onclick = () => {
+    row.remove();
+    resetPreview();
+    (get("rules").querySelector("textarea") ?? get("add")).focus();
+  };
+  get("rules").append(row);
+  resetPreview();
+  return row;
+}
+
+function readRules() {
+  const rules = { body: [], names: [] };
+  for (const row of get("rules").children) {
+    const [before, after] = row.querySelectorAll("textarea");
+    if (before.value) rules[row.querySelector("select").value].push([before.value, after.value]);
+  }
+  return rules;
+}
+
+function showResult(files) {
+  const rows = files.map(file => {
+    const row = document.createElement("tr");
+    for (const value of [file.original, file.name, file.bodyCount, file.nameCount]) {
+      row.insertCell().textContent = typeof value === "number" ? value.toLocaleString("ja-JP") : value;
+    }
+    return row;
+  });
+  get("resultRows").replaceChildren(...rows);
+  get("results").hidden = false;
+  get("status").textContent = `${files.length} ファイルを出力予定です。`;
+}
+
+function showProgress(data, label) {
+  const bar = get("progress");
+  if (data.total) bar.value = data.bytes / data.total;
+  else if (data.count) bar.value = data.done / data.count;
+  else bar.removeAttribute("value");
+  const percent = data.total ? ` · 入力 ${Math.floor(100 * data.bytes / data.total)}%` : "";
+  const files = data.count ? ` ${data.done} / ${data.count} 件完了` : "";
+  get("progressText").textContent = `${label}${files}${percent}${data.name ? ` · ${data.name}` : ""}`;
+}
+
+async function requireAbsent(directory, name, method) {
+  try {
+    await directory[method](name);
+  } catch (error) {
+    if (error.name === "NotFoundError") return;
+    if (error.name !== "TypeMismatchError") throw error;
+  }
+  throw new Error(`保存先に同名の項目が存在します（${name}）`);
+}
+
+function createSaveTarget(parent) {
+  let directory;
+  let fileName;
+  let stream;
+
+  async function discard() {
+    if (stream) await stream.abort().catch(() => {});
+    stream = undefined;
+    if (!fileName) return;
+    try {
+      await directory.removeEntry(fileName);
+    } catch (error) {
+      if (error.name !== "NotFoundError") throw error;
+    } finally {
+      fileName = undefined;
+    }
+  }
+
+  return {
+    async folder() {
+      if (await parent.queryPermission({ mode: "readwrite" }) !== "granted") {
+        throw new DOMException("保存先への書き込みが許可されていません", "NotAllowedError");
+      }
+      const name = "csv_" + crypto.randomUUID();
+      await requireAbsent(parent, name, "getDirectoryHandle");
+      directory = await parent.getDirectoryHandle(name, { create: true });
+      return `${parent.name}/${name}`;
+    },
+    async open(name) {
+      await requireAbsent(directory, name, "getFileHandle");
+      const handle = await directory.getFileHandle(name, { create: true });
+      fileName = name;
+      stream = await handle.createWritable({ mode: "exclusive" });
+    },
+    write: bytes => stream.write(bytes),
+    async close() {
+      await stream.close();
+      stream = undefined;
+      fileName = undefined;
+    },
+    discard,
+  };
+}
+
+function run(data, label) {
+  // Writable handles stay in the window that obtained the user's permission.
+  const { parent, ...job } = data;
+  const output = parent && createSaveTarget(parent);
+  const script = `"use strict";\n${createCsvEngine.toString()}\n(${runCsvWorker.toString()})();`;
+  const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
+  let pendingOutput;
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(url);
+    activeWorker = worker;
+    get("cancel").disabled = false;
+    get("progressArea").hidden = false;
+    showProgress({}, label);
+    updateControls();
+    worker.onmessage = ({ data: message }) => {
+      if (message.type === "progress") showProgress(message, label);
+      else if (message.type === "output") {
+        const { action, value } = message;
+        pendingOutput = (async () => {
+          try {
+            worker.postMessage({ type: "output-result", value: await output[action](value) });
+          } catch (error) {
+            worker.postMessage({ type: "output-result", error: { name: error.name, message: error.message } });
+          }
+        })();
+      }
+      else resolve(message);
+    };
+    worker.onerror = event => reject(new Error(event.message || "バックグラウンド処理を開始できませんでした"));
+    worker.onmessageerror = () => reject(new Error("処理結果を読み取れませんでした"));
+    worker.postMessage(job);
+  }).finally(async () => {
+    if (activeWorker) activeWorker.terminate();
+    activeWorker = undefined;
+    URL.revokeObjectURL(url);
+    get("progressArea").hidden = true;
+    updateControls();
+    await pendingOutput;
+    if (output) await output.discard();
+  });
+}
+
+async function pick(options) {
+  try {
+    return await window.showDirectoryPicker(options);
+  } catch (error) {
+    if (error.name !== "AbortError") throw error;
+    return undefined;
+  }
+}
+
+async function selectDestination() {
+  const selected = await pick({ id: "output", mode: "readwrite" });
+  if (selected) destination = selected;
+  return selected;
+}
+
+async function requestWritePermission(directory) {
+  const mode = { mode: "readwrite" };
+  try {
+    if (await directory.queryPermission(mode) === "granted") return true;
+    return await directory.requestPermission(mode) === "granted";
+  } catch (error) {
+    if (!["SecurityError", "NotAllowedError", "AbortError"].includes(error.name)) throw error;
+    return false;
+  }
+}
+
+function savePermissionMessage() {
+  const retry = plan ? "『この保存先に保存』" : "プレビューしてから『この保存先に保存』";
+  return `保存先に書き込めませんでした。${retry}を押し、ブラウザに確認された場合は書き込みを許可してください。許可しても続く場合は『保存先を変更』を押してください。`;
+}
+
+function describeFailure(result) {
+  const location = result.currentFile ? `\n対象ファイル ${result.currentFile}` : "";
+  const output = result.folder ? `\n保存済み ${result.completed} 件 · ${result.folder}` : "";
+  let message = result.cancelled ? "処理を中断しました。" : result.message;
+  if (result.permissionDenied) {
+    message = savePermissionMessage();
+  }
+  get("status").textContent = `${message}${location}${output}`;
+}
+
+function bind(id, action) {
+  get(id).onclick = async () => {
+    if (busy) return;
+    busy = true;
+    updateControls();
+    try {
+      await action();
+    } catch (error) {
+      get("status").textContent = error.message;
+    } finally {
+      busy = false;
+      updateControls();
+      if (id === "preview" && plan) get("save").focus();
+      else if (id === "save" && !plan) get("preview").focus();
+      else get(id).focus();
+    }
+  };
+}
+
+addRule();
+get("add").onclick = () => addRule().querySelector("textarea").focus();
+get("rules").addEventListener("input", resetPreview);
+get("encoding").addEventListener("change", resetPreview);
+get("cancel").onclick = () => {
+  activeWorker?.postMessage({ type: "cancel" });
+  get("cancel").disabled = true;
+  get("status").textContent = "中断しています…";
+};
+
+bind("choose", async () => {
+  const selected = await pick({ id: "input", mode: "read" });
+  if (!selected) return;
+  source = selected;
+  get("folder").textContent = source.name;
+  resetPreview();
+});
+
+bind("preview", async () => {
+  resetPreview();
+  if (!source) throw new Error("入力フォルダを選択してください");
+  const rules = readRules();
+  if (!rules.body.length && !rules.names.length) throw new Error("検索文字列を入力してください");
+  const response = await run({ type: "preview", source, rules, encoding: get("encoding").value }, "プレビュー中");
+  if (response.type === "failure") return describeFailure(response);
+  plan = response.result;
+  showResult(plan.files);
+});
+
+bind("changeDestination", async () => {
+  if (await selectDestination()) get("status").textContent = "保存先を変更しました。";
+});
+
+bind("save", async () => {
+  if (!plan) return;
+  const parent = destination ?? await selectDestination();
+  if (!parent) return;
+  updateControls();
+  if (!await requestWritePermission(parent)) {
+    get("status").textContent = savePermissionMessage();
+    return;
+  }
+  const batch = plan;
+  resetPreview();
+  const response = await run({ type: "save", source, parent, plan: batch }, "保存中");
+  if (response.type === "failure") {
+    if (response.permissionDenied && !response.folder) {
+      plan = batch;
+      showResult(batch.files);
+    }
+    return describeFailure(response);
+  }
+  get("status").textContent = `${response.result.completed} 件保存しました · ${response.result.folder}`;
+});
+
+if (!supported) {
+  get("status").textContent = "Windows版のChromeまたはEdgeでこのHTMLファイルを開いてください。";
+}
+  </script>
+  <!-- END GENERATED JAVASCRIPT -->
+</body>
+</html>

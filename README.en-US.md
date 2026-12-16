@@ -1,0 +1,39 @@
+# CSV Batch Replace
+
+[日本語](README.md)
+
+Replace or delete text across multiple CSV files in a folder. You can apply rules to file contents and names, preview the changes, and save the results to a new folder.
+
+## Quick start
+
+1. Download `csv-replace.html` from GitHub Releases and open it in Chrome or Edge on Windows. The [HTML file](csv-replace.html) contains the whole tool and runs locally without installation or a server.
+2. Select an input folder and a text encoding. The tool scans CSV files directly in that folder, including names ending in `.CSV`.
+3. Add a rule, choose whether it applies to the contents or file name, and enter the text to find and its replacement. Leave the replacement empty to delete matches.
+4. Preview the proposed names and match counts, then choose a destination. The tool writes the CSVs to a new `csv_` folder under that destination.
+
+If the browser prompts for access, allow reading the input folder and writing to the destination folder. You can reuse the selected destination while the same tab is open.
+
+To try it, save [sample.csv](examples/sample.csv) to an empty folder. Use UTF-8 and apply `abc → X` followed by `Xc → Y` to the contents. Apply `sample → result` to the file name. The preview should show four content matches and one name match. The resulting `result.csv` contains `XX` and `Y` in the corresponding rows.
+
+## Matching, encoding, and privacy
+
+- Matching is literal and case sensitive. Rules run in order, and the next rule receives the previous result. Content rules can change delimiters, quotes, and other parts of the CSV structure. Name rules preserve the file extension.
+- The tool supports UTF-8 and Windows CP932, preserving the UTF-8 BOM when present. Use separate input folders for BOM-less UTF-8 and CP932 files. Name-only changes copy the file contents byte for byte.
+- File contents, names, and replacement rules are processed in the browser. The tool does not send them to a server or an AI service. A cloud-sync client may sync files written to its folders according to your device settings.
+- Files are processed in chunks, one at a time. Results for an Edge test with ten 500 MB files, along with test conditions and limits, are available in the [Japanese README](README.md#性能試験の記録).
+
+## Development
+
+Use Node.js 24 to rebuild and verify the standalone HTML or run the unit tests. Node.js is only required for development.
+
+```sh
+node build-standalone.cjs
+node build-standalone.cjs --check
+node --test test/csv-engine.test.cjs
+```
+
+The [Japanese README](README.md#合成データで再現する) also documents browser tests and large-file benchmarks.
+
+## License
+
+[MIT License](LICENSE). The standalone HTML contains the license notice. ChatGPT (Codex) was used to create the implementation and documentation.
