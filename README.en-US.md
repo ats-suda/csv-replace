@@ -76,7 +76,7 @@ When reporting a compatibility result, record the OS and browser versions, the r
 | Windows 11 25H2 (build 26200.10251, x86_64) | Microsoft Edge 158.0.4370.61 | Browser integration tests |
 | Ubuntu 24.04.5 LTS (x86_64) | Google Chrome 159.0.8154.107 (Official Build) | User-confirmed quick start |
 
-The tested `csv-replace.html` has the SHA-256 hash `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
+The SHA-256 checksum of the distributed `csv-replace.html` is `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
 
 ## License
 

@@ -105,7 +105,7 @@ node test/edge-smoke.cjs --large
 | Windows 11 25H2（ビルド 26200.10251、x86_64） | Microsoft Edge 158.0.4370.61 | ブラウザ統合テスト |
 | Ubuntu 24.04.5 LTS（x86_64） | Google Chrome 159.0.8154.107（公式ビルド） | 利用者がクイックスタートを確認 |
 
-検証した `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
+配布版 `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
 
 ## 性能試験の記録
 
