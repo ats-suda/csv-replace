@@ -4,6 +4,8 @@
 
 Replace or delete text across multiple CSV files in a folder. You can apply rules to file contents and names, preview the changes, and save the results to a new folder.
 
+![Preview in the Japanese interface with three rules, four content matches, and one file-name match. The input is sample.csv and the proposed output is result.csv.](docs/images/csv-replace-preview.png)
+
 ## Quick start
 
 1. Download `csv-replace.html` from GitHub Releases and open it in Chrome or Edge on Windows. The [HTML file](csv-replace.html) contains the whole tool and runs locally without installation or a server.
@@ -14,6 +16,8 @@ Replace or delete text across multiple CSV files in a folder. You can apply rule
 If the browser prompts for access, allow reading the input folder and writing to the destination folder. You can reuse the selected destination while the same tab is open.
 
 To try it, save [sample.csv](examples/sample.csv) to an empty folder. Use UTF-8 and apply `abc → X` followed by `Xc → Y` to the contents. Apply `sample → result` to the file name. The preview should show four content matches and one name match. The resulting `result.csv` contains `XX` and `Y` in the corresponding rows.
+
+![Save confirmation showing one file written to a new csv_ directory under sample-output.](docs/images/csv-replace-saved.png)
 
 ## Advanced samples
 

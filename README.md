@@ -6,6 +6,8 @@
 
 **対応環境はWindows版のChromeとEdgeです。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
 
+![CSV一括置換のプレビュー。入力フォルダと3つの置換ルールが表示され、sample.csvからresult.csvへの変更と、本文4件・名前1件の一致を確認できる](docs/images/csv-replace-preview.png)
+
 ## 使い方
 
 1. 入力フォルダを選び、本文の文字コードを指定します。選んだフォルダの直下にあるCSVが対象です。
@@ -18,6 +20,8 @@
 ### クイックスタート
 
 [`sample.csv`](examples/sample.csv) を空の作業フォルダに保存します。文字コードをUTF-8にし、本文に `abc → X` と `Xc → Y`、ファイル名に `sample → result` をこの順で設定します。プレビューでは本文4件、名前1件です。保存すると、`result.csv` の最初のデータ行が `A01,XX,1.00`、次の行が `A02,Y,2.50` になります。
+
+![保存完了画面。sample-outputの下に新しいcsv_フォルダが作られ、1件保存したことが表示される](docs/images/csv-replace-saved.png)
 
 ### 応用サンプル
 
