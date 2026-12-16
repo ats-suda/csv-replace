@@ -285,5 +285,5 @@ bind("save", async () => {
 });
 
 if (!supported) {
-  get("status").textContent = "Windows版のChromeまたはEdgeでこのHTMLファイルを開いてください。";
+  get("status").textContent = "この環境ではフォルダを直接読み書きできません。フォルダアクセスに対応したデスクトップ版のChromeまたはEdgeで、このHTMLを開いてください。";
 }

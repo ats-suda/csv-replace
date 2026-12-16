@@ -8,9 +8,20 @@ We used Codex (ChatGPT) through the ChatGPT for Academic Researchers program to 
 
 ![Preview in the Japanese interface with three rules, four content matches, and one file-name match. The input is sample.csv and the proposed output is result.csv.](docs/images/csv-replace-preview.png)
 
+## Browser compatibility
+
+The tool requires the [File System Access API](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access), including `showDirectoryPicker()`, to read and write folders directly.
+
+| Environment | Status |
+| --- | --- |
+| Chrome and Edge on Windows | Tested |
+| Desktop Chrome and Edge on macOS and Linux | The browsers support the required API. The tool has not been tested on those operating systems. |
+| Firefox and Safari | These browsers do not provide the [`showDirectoryPicker()` method](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) used by this release. |
+| Mobile and other environments | Untested |
+
 ## Quick start
 
-1. Download `csv-replace.html` from GitHub Releases and open it in Chrome or Edge on Windows. The [HTML file](csv-replace.html) contains the whole tool and runs locally without installation or a server.
+1. Download `csv-replace.html` from GitHub Releases and open it in a compatible browser. The [HTML file](csv-replace.html) contains the whole tool and runs locally without installation or a server.
 2. Select an input folder and a text encoding. The tool scans CSV files directly in that folder, including names ending in `.CSV`.
 3. Add a rule, choose whether it applies to the contents or file name, and enter the text to find and its replacement. Leave the replacement empty to delete matches.
 4. Preview the proposed names and match counts, then choose a destination. The tool writes the CSVs to a new `csv_` folder under that destination.
@@ -25,12 +36,20 @@ To try it, save [sample.csv](examples/sample.csv) to an empty folder. Use UTF-8 
 
 Download `csv-replace-advanced-samples.zip` from GitHub Releases for six synthetic sensor logs and four chart-puzzle CSVs. Extract the archive and choose one of its folders as the input. The [advanced sample guide](examples/advanced-samples.md#english) lists encodings, suggested rules, and expected match counts.
 
-## Matching, encoding, and privacy
+## Matching and encoding
 
 - Matching is literal and case sensitive. Rules run in order, and the next rule receives the previous result. Content rules can change delimiters, quotes, and other parts of the CSV structure. Name rules preserve the file extension.
 - The tool supports UTF-8 and Windows CP932, preserving the UTF-8 BOM when present. Use separate input folders for BOM-less UTF-8 and CP932 files. Name-only changes copy the file contents byte for byte.
-- File contents, names, and replacement rules are processed in the browser. The tool does not send them to a server or an AI service. A cloud-sync client may sync files written to its folders according to your device settings.
 - Files are processed in chunks, one at a time. Results for an Edge test with ten 500 MB files, along with test conditions and limits, are available in the [Japanese README](README.md#性能試験の記録).
+
+## Privacy and sensitive data
+
+When you open the distributed `csv-replace.html` locally on your PC, CSV contents, file names, and replacement rules are processed entirely in the browser. The HTML makes no external requests or calls to AI services. The tool does not upload that data, store it on a server, or provide it for AI training.
+
+- Use local input and output folders approved by your organization. Cloud-sync clients such as OneDrive may upload files from folders they synchronize. [Microsoft's guidance on file syncing](https://support.microsoft.com/en-us/onedrive/sync-your-computer-s-files-and-folders-with-onedrive)
+- Browser extensions with access to local files may be able to read information shown on the page. Use an approved browser profile with only the extensions you need. [Chrome's extension permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions#allow-access)
+- The original and output CSVs remain on disk, and the browser may use temporary files while saving. Successfully saved outputs remain after a cancellation or failure. Apply the same access and retention rules to the output as to the input. [Browser file-writing behavior](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable)
+- When reporting issues on GitHub, use synthetic data to reproduce the problem and keep sensitive data and real file names out of screenshots.
 
 ## Development
 

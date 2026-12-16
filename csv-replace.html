@@ -23,7 +23,7 @@
 </head>
 <body>
   <h1>CSV 一括置換</h1>
-  <small>Windows版 Chrome・Edge 対応。ファイルはこのPC内で処理します。</small>
+  <small>ファイルはこの端末のブラウザ内で処理します。</small>
   <section aria-labelledby="inputHeading">
     <h2 id="inputHeading">入力</h2>
     <button id="choose">入力フォルダを選択</button> <span id="folder">未選択</span>
@@ -783,7 +783,7 @@ bind("save", async () => {
 });
 
 if (!supported) {
-  get("status").textContent = "Windows版のChromeまたはEdgeでこのHTMLファイルを開いてください。";
+  get("status").textContent = "この環境ではフォルダを直接読み書きできません。フォルダアクセスに対応したデスクトップ版のChromeまたはEdgeで、このHTMLを開いてください。";
 }
   </script>
   <!-- END GENERATED JAVASCRIPT -->

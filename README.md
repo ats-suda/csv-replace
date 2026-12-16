@@ -6,9 +6,20 @@
 
 実装とドキュメントの作成には、ChatGPT for Academic Researchers programを通じてCodex（ChatGPT）を使用しました。
 
-**対応環境はWindows版のChromeとEdgeです。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
+**動作確認済みはWindows版のChromeとEdgeです。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
 
 ![CSV一括置換のプレビュー。入力フォルダと3つの置換ルールが表示され、sample.csvからresult.csvへの変更と、本文4件・名前1件の一致を確認できる](docs/images/csv-replace-preview.png)
+
+## 動作環境
+
+フォルダを直接選んで読み書きするため、ブラウザが [File System Access API](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access) の `showDirectoryPicker()` に対応している必要があります。
+
+| 環境 | 確認状況 |
+| --- | --- |
+| Windows版のChrome・Edge | 動作確認済み |
+| macOS・Linuxのデスクトップ版Chrome・Edge | ブラウザは必要なAPIに対応。このツールでの実機検証は未実施 |
+| Firefox・Safari | この版が使う [`showDirectoryPicker()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) に未対応 |
+| モバイルやその他の環境 | 未検証 |
 
 ## 使い方
 
@@ -31,7 +42,14 @@ GitHub Releasesの `csv-replace-advanced-samples.zip` には、センサ風CSV 6
 
 ### データの扱い
 
-CSVの本文・ファイル名・置換ルールは、PC上のブラウザ内で処理します。このHTMLは外部サーバーへの送信やAIサービスへの接続を行いません。出力先にクラウド同期フォルダを選ぶと、PCの同期設定に従って出力ファイルが同期されることがあります。
+配布版の `csv-replace.html` をPC上で開くと、CSVの本文・ファイル名・置換ルールはブラウザ内だけで処理されます。このHTMLは外部通信やAIサービスの呼び出しを行いません。このツールで処理したデータがサーバーに送信・保存されたり、AIの学習に提供されたりすることはありません。
+
+#### 機密データを扱う場合
+
+- 入力・保存先には、所属先のルールで認められたローカルフォルダを使ってください。OneDriveなどの同期対象フォルダを選ぶと、同期ソフト経由でファイルがクラウドに転送されることがあります。[Microsoftの同期仕様](https://support.microsoft.com/en-us/onedrive/sync-your-computer-s-files-and-folders-with-onedrive)
+- ローカルファイルへのアクセスを許可されたブラウザ拡張機能は、画面上の情報にアクセスできる場合があります。機密データの処理には、必要な拡張機能だけが入った、使用を許可されたブラウザプロファイルを使ってください。[Chromeの拡張機能の権限](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions#allow-access)
+- 元のCSVと出力はディスクに残り、保存中にブラウザが一時ファイルを使う場合があります。中断・失敗後も、保存済みの出力は残ります。元のCSVと同様に出力先へのアクセスや保管を管理してください。[ブラウザのファイル書き込み仕様](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable)
+- GitHubのIssueなどで不具合を報告する場合は、機密データや実際のファイル名を含むスクリーンショットの代わりに、合成データで再現してください。
 
 ### 置換と文字コード
 
