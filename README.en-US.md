@@ -4,6 +4,8 @@
 
 Replace or delete text across multiple CSV files in a folder. You can apply rules to file contents and names, preview the changes, and save the results to a new folder.
 
+We used Codex (ChatGPT) through the ChatGPT for Academic Researchers program to implement the tool and write its documentation.
+
 ![Preview in the Japanese interface with three rules, four content matches, and one file-name match. The input is sample.csv and the proposed output is result.csv.](docs/images/csv-replace-preview.png)
 
 ## Quick start
@@ -44,4 +46,4 @@ The [Japanese README](README.md#合成データで再現する) also documents b
 
 ## License
 
-The software, documentation, and synthetic quick-start and advanced sample CSVs are provided under the [MIT License](LICENSE). The standalone HTML and the advanced-sample ZIP both include the license notice. ChatGPT (Codex) was used to create the implementation and documentation.
+The software, documentation, and synthetic quick-start and advanced sample CSVs are provided under the [MIT License](LICENSE). The standalone HTML and the advanced-sample ZIP both include the license notice.

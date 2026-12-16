@@ -4,6 +4,8 @@
 
 フォルダ直下にある複数のCSVについて、本文やファイル名を一括で置換・削除するツールです。選んだ保存先に新しいフォルダを作成して出力します。
 
+実装とドキュメントの作成には、ChatGPT for Academic Researchers programを通じてCodex（ChatGPT）を使用しました。
+
 **対応環境はWindows版のChromeとEdgeです。** 配布ファイルは [`csv-replace.html`](csv-replace.html) 1個です。GitHubのReleasesから同名のファイルをダウンロードして、ブラウザで開いてください。インストール、サーバー起動、Node.jsは不要です。
 
 ![CSV一括置換のプレビュー。入力フォルダと3つの置換ルールが表示され、sample.csvからresult.csvへの変更と、本文4件・名前1件の一致を確認できる](docs/images/csv-replace-preview.png)
@@ -87,5 +89,3 @@ node test/edge-smoke.cjs --large
 ## ライセンス
 
 ツール本体、ドキュメント、クイックスタートと応用サンプルの合成CSVは、[MIT License](LICENSE)で配布します。ライセンス本文は配布用HTMLと応用サンプルのZIPにも含まれます。
-
-実装とドキュメントの作成にはChatGPT（Codex）を使用しました。
