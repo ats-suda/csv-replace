@@ -17,10 +17,12 @@
 | 環境 | 確認状況 |
 | --- | --- |
 | Windows版のChrome・Edge | 動作確認済み |
-| Ubuntu版のChrome | 利用者による動作確認あり。OSとブラウザのバージョンは未記録 |
+| Ubuntu 24.04.5 LTS・Google Chrome 159.0.8154.107（公式ビルド、x86_64） | 利用者がクイックスタートで動作確認 |
 | macOS版Chrome・Edge、その他のLinux環境 | ブラウザが必要なAPIに対応していれば利用可能。このツールでの実機検証は未実施 |
 | Firefox・Safari | この版が使う [`showDirectoryPicker()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) に未対応 |
 | モバイルやその他の環境 | 未検証 |
+
+Ubuntuの動作確認に使った `csv-replace.html` のSHA-256は `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef` です。
 
 ## 使い方
 

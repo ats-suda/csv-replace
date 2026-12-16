@@ -15,10 +15,12 @@ The tool requires the [File System Access API](https://developer.chrome.com/docs
 | Environment | Status |
 | --- | --- |
 | Chrome and Edge on Windows | Tested |
-| Chrome on Ubuntu | Confirmed by a user. The OS and browser versions were not recorded. |
+| Ubuntu 24.04.5 LTS with Google Chrome 159.0.8154.107 (Official Build, x86_64) | A user confirmed that the quick-start example worked. |
 | Chrome and Edge on macOS, and other Linux environments | Expected to work when the browser supports the required API. No app-level test results have been recorded. |
 | Firefox and Safari | These browsers do not provide the [`showDirectoryPicker()` method](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility) used by this release. |
 | Mobile and other environments | Untested |
+
+SHA-256 of the `csv-replace.html` used for the Ubuntu test: `423d695185de139c35edf6420d55e02ece6a2ea8606286c65f4f13818336c2ef`.
 
 ## Quick start
 
